@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url || steps.deployment_retry2.outputs.page_url }}
     steps:
       - name: Fetch the site from mkhzp/Pochita
         uses: actions/checkout@v4
@@ -44,5 +44,20 @@ jobs:
         with:
           path: docs_site
           retention-days: 1
+      # GitHub sometimes can't see the artifact for a moment right after the upload ("No artifacts
+      # named github-pages were found" 2026-12-01, "Fetching artifact metadata failed" 2026-12-08),
+      # so a failed try waits and tries again, twice.
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deployment_retry.outcome == 'failure'
+        run: sleep 60
+      - id: deployment_retry2
+        if: steps.deployment_retry.outcome == 'failure'
         uses: actions/deploy-pages@v4
