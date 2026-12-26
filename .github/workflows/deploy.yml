@@ -31,7 +31,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url || steps.deployment_retry2.outputs.page_url }}
     steps:
       - name: Fetch the site from mkhzp/Pochita
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: mkhzp/Pochita
           ref: ${{ inputs.ref || 'main' }}
@@ -39,10 +39,10 @@ jobs:
           sparse-checkout: docs_site
           persist-credentials: false
       - run: touch docs_site/.nojekyll
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       # Each attempt uploads under its own name: a re-run would otherwise also find the earlier
       # attempt's artifact and stop at "Multiple artifacts named github-pages".
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: docs_site
           name: github-pages-${{ github.run_attempt }}
@@ -52,7 +52,7 @@ jobs:
       # again, twice.
       - id: deployment
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
       - if: steps.deployment.outcome == 'failure'
@@ -60,13 +60,13 @@ jobs:
       - id: deployment_retry
         if: steps.deployment.outcome == 'failure'
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
       - if: steps.deployment_retry.outcome == 'failure'
         run: sleep 60
       - id: deployment_retry2
         if: steps.deployment_retry.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
